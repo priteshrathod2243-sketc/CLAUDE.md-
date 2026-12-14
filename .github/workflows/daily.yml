@@ -1,4 +1,5 @@
-name: Daily Test
+
+name: Daily Ramapir Script
 
 on:
   schedule:
@@ -6,8 +7,19 @@ on:
   workflow_dispatch:
 
 jobs:
-  test:
+  create-script:
     runs-on: ubuntu-latest
     steps:
-      - name: Test automation
-        run: echo "Daily automation started!"
+      - name: Create Ramapir script
+        run: |
+          mkdir -p output
+          echo "જય રામાપીર 🙏" > output/today_script.txt
+          echo "રામાપીરના આશીર્વાદ અને ભક્તિનો સંદેશ." >> output/today_script.txt
+          echo "નવી ભક્તિભરી શોર્ટ વીડિયો સ્ક્રિપ્ટ તૈયાર કરો." >> output/today_script.txt
+
+      - name: Save script
+        uses: actions/upload-artifact@v4
+        with:
+          name: ramapir-script
+          path: output/today_script.txt
+          
