@@ -10,12 +10,34 @@ jobs:
   create-script:
     runs-on: ubuntu-latest
     steps:
-      - name: Create Ramapir script
+      - name: Create Gujarati Ramapir Script
         run: |
           mkdir -p output
-          echo "જય રામાપીર 🙏" > output/today_script.txt
-          echo "રામાપીરના આશીર્વાદ અને ભક્તિનો સંદેશ." >> output/today_script.txt
-          echo "નવી ભક્તિભરી શોર્ટ વીડિયો સ્ક્રિપ્ટ તૈયાર કરો." >> output/today_script.txt
+          python - <<'PY'
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+
+          today = datetime.now(ZoneInfo("Asia/Kolkata"))
+          scripts = [
+              """જય રામાપીર 🙏
+          રામાપીરના આશીર્વાદથી દરેક મુશ્કેલી સરળ બને છે.
+          સાચી શ્રદ્ધા રાખો અને હંમેશા સારા કર્મ કરો.
+          બોલો જય રામાપીર!""",
+              """જય રણુજાના ધણી રામાપીર 🙏
+          જેના હૃદયમાં રામાપીરનું નામ છે,
+          તેના જીવનમાં આશાની જ્યોત સદાય રહે છે.
+          બોલો જય રામાપીર!""",
+              """મારા માથે રામાપીરનો સાથ 🙏
+          પછી મારે કોઈનો સાથ નથી જોઈતો.
+          રામાપીર પર વિશ્વાસ રાખો,
+          જય રામાપીર!"""
+          ]
+
+          script = scripts[today.timetuple().tm_yday % len(scripts)]
+          with open("output/today_script.txt", "w", encoding="utf-8") as f:
+              f.write("તારીખ: " + today.strftime("%d-%m-%Y") + "\n\n")
+              f.write(script)
+          PY
 
       - name: Save script
         uses: actions/upload-artifact@v4
