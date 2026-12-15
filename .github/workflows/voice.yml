@@ -1,0 +1,29 @@
+
+name: Create Ramapir Gujarati Voice
+
+on:
+  workflow_dispatch:
+
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install packages
+        run: pip install -r requirements.txt
+
+      - name: Generate Gujarati voice
+        run: python tools/generate_vo.py
+
+      - name: Upload MP3
+        uses: actions/upload-artifact@v4
+        with:
+          name: ramapir-gujarati-voice
+          path: output/ramapir-voice.mp3
