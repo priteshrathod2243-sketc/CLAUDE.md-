@@ -39,6 +39,23 @@ jobs:
               f.write(script)
           PY
 
+          - name: Set up Python
+            uses: actions/setup-python@v5
+            with:
+              python-version: "3.11"
+
+          - name: Install voice dependency
+            run: pip install -r requirements.txt
+
+          - name: Generate Gujarati voice
+            run: python tools/generate_vo.py
+
+          - name: Save Gujarati voice
+            uses: actions/upload-artifact@v4
+            with:
+              name: ramapir-gujarati-voice
+              path: output/ramapir-voice.mp3
+
       - name: Save script
         uses: actions/upload-artifact@v4
         with:
