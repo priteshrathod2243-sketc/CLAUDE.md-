@@ -1,0 +1,53 @@
+
+name: Create Ramapir Videos
+
+on:
+  workflow_run:
+    workflows: ["Daily Ramapir Script"]
+    types: [completed]
+    branches: [main]
+
+jobs:
+  video:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download script
+        uses: actions/download-artifact@v4
+        with:
+          name: ramapir-script
+          path: output
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download voice
+        uses: actions/download-artifact@v4
+        with:
+          name: ramapir-gujarati-voice
+          path: output
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install FFmpeg and Gujarati font
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-noto-core
+
+      - name: Install Python packages
+        run: pip install -r requirements.txt
+
+      - name: Create videos
+        run: python tools/make_video.py
+
+      - name: Save videos
+        uses: actions/upload-artifact@v4
+        with:
+          name: ramapir-videos
+          path: |
+            output/ramapir-shorts.mp4
+            output/ramapir-youtube.mp4
+            output/attribution.txt
