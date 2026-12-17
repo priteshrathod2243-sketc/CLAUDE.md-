@@ -24,8 +24,15 @@ params = {
     "format": "json"
 }
 
-response = requests.get(api, params=params, timeout=30)
-response.raise_for_status()
+headers = {
+    "User-Agent": "RamapirVideoBot/1.0 (GitHub Actions)"
+}
+response = requests.get(
+    api,
+    params=params,
+    headers=headers,
+    timeout=30
+)
 pages = response.json().get("query", {}).get("pages", {})
 
 chosen = None
