@@ -15,7 +15,7 @@ api = "https://commons.wikimedia.org/w/api.php"
 params = {
     "action": "query",
     "generator": "search",
-    "gsrsearch": "Ramdev Pir",
+    "gsrsearch": "Ramapir",
     "gsrnamespace": 6,
     "gsrlimit": 10,
     "prop": "imageinfo",
