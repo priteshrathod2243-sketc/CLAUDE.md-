@@ -11,56 +11,18 @@ with open("output/today_script.txt", encoding="utf-8") as f:
     script = f.read()
 
 # Search Wikimedia Commons for a freely licensed image
-api = "https://commons.wikimedia.org/w/api.php"
-params = {
-    "action": "query",
-    "generator": "search",
-    "gsrsearch": "Ramdev Pir",
-    "gsrnamespace": 6,
-    "gsrlimit": 10,
-    "prop": "imageinfo",
-    "iiprop": "url|extmetadata",
-    "iiurlwidth": 1920,
-    "format": "json"
-}
 
-headers = {
-    "User-Agent": "RamapirVideoBot/1.0 (GitHub Actions)"
-}
-response = requests.get(
-    api,
-    params=params,
-    headers=headers,
-    timeout=30
-)
-pages = response.json().get("query", {}).get("pages", {})
+# Create a background image for Ramapir video
+subprocess.run([
+    "ffmpeg", "-y",
+    "-f", "lavfi",
+    "-i", "color=c=0x241044:s=1920x1080",
+    "-frames:v", "1",
+    "output/ramapir.jpg"
+], check=True)
 
-chosen = None
-for page in pages.values():
-    info = page.get("imageinfo", [{}])[0]
-    meta = info.get("extmetadata", {})
-    license_name = meta.get("LicenseShortName", {}).get("value", "")
-    if license_name and info.get("thumburl"):
-        chosen = (info, meta, page.get("title", ""))
-        break
-
-if not chosen:
-    raise RuntimeError("No suitable Wikimedia image found.")
-
-info, meta, title = chosen
-image = requests.get(info["thumburl"], timeout=30)
-image.raise_for_status()
-
-with open("output/ramapir.jpg", "wb") as f:
-    f.write(image.content)
-
-# Save image attribution
 with open("output/attribution.txt", "w", encoding="utf-8") as f:
-    f.write("Image: " + title + "\n")
-    f.write("License: " + meta.get("LicenseShortName", {}).get("value", "") + "\n")
-    f.write("Source: " + info.get("descriptionurl", "") + "\n")
-    f.write("Artist: " + meta.get("Artist", {}).get("value", "") + "\n")
-
+    f.write("Generated background for Ramapir video.")
 # Prepare Gujarati text
 with open("output/video_text.txt", "w", encoding="utf-8") as f:
     f.write("જય રામાપીર!  " + script.replace("\n", " "))
